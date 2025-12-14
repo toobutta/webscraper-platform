@@ -1,0 +1,51 @@
+# Core Web Scraping
+playwright==1.40.0
+scrapy==2.11.0
+requests==2.31.0
+beautifulsoup4==4.12.2
+lxml==4.9.3
+selenium==4.15.2
+undetected-chromedriver==3.5.4
+
+# AI/ML Stack
+transformers==4.35.2
+torch==2.1.1
+spacy==3.7.2
+stanza==1.7.0
+opencv-python==4.8.1.78
+easyocr==1.7.0
+paddleocr==2.7.0
+ultralytics==8.0.206
+
+# Data Processing
+pandas==2.1.3
+numpy==1.24.3
+polars==0.19.19
+
+# Web Framework
+fastapi==0.104.1
+uvicorn==0.24.0
+pydantic==2.5.0
+
+# Database & Storage
+psycopg2-binary==2.9.9
+redis==5.0.1
+elasticsearch==8.11.0
+kafka-python==2.0.2
+
+# Task Queue & Monitoring
+celery==5.3.4
+prometheus-client==0.19.0
+
+# Utilities
+python-dotenv==1.0.0
+aiofiles==23.2.1
+httpx==0.25.2
+pydantic-settings==2.1.0
+
+# Development
+pytest==7.4.3
+pytest-asyncio==0.21.1
+black==23.11.0
+flake8==6.1.0
+mypy==1.7.1

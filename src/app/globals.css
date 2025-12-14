@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom styles for the chat interface */
+.chat-container {
+  height: calc(100vh - 200px);
+}
+
+.chat-messages {
+  scroll-behavior: smooth;
+}
+
+.chat-input {
+  position: sticky;
+  bottom: 0;
+}
+
+/* Multi-step tool pattern styles */
+.tool-step {
+  border-left: 4px solid #2563eb;
+  background-color: #eff6ff;
+  padding: 1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  margin-bottom: 1rem;
+}
+
+.tool-step.active {
+  border-left-color: #2563eb;
+  background-color: #dbeafe;
+  animation: pulse 2s infinite;
+}
+
+.tool-step.completed {
+  border-left-color: #10b981;
+  background-color: #d1fae5;
+}
+
+.tool-step.failed {
+  border-left-color: #ef4444;
+  background-color: #fee2e2;
+}
+
+/* Table artifact styles */
+.table-container {
+  overflow: hidden;
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+  background-color: white;
+}
+
+.table-header {
+  background-color: #f9fafb;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.table-cell {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.table-cell-editable {
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.table-cell-editable:hover {
+  background-color: #f3f4f6;
+}
+
+/* Loading animation */
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+.loading-shimmer {
+  background: linear-gradient(90deg, #f0f0f0 0px, #e0e0e0 40px, #f0f0f0 80px);
+  background-size: 200px;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Markdown content styling */
+.prose {
+  max-width: none;
+}
+
+.prose pre {
+  background-color: #f3f4f6;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.prose code {
+  background-color: #f3f4f6;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.prose blockquote {
+  border-left: 4px solid #bfdbfe;
+  padding-left: 1rem;
+  font-style: italic;
+}
+
+.prose table {
+  min-width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+}
+
+.prose th {
+  border: 1px solid #e5e7eb;
+  padding: 0.75rem;
+  background-color: #f9fafb;
+  text-align: left;
+  font-weight: 500;
+}
+
+.prose td {
+  border: 1px solid #e5e7eb;
+  padding: 0.75rem;
+}

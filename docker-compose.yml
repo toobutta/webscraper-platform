@@ -1,0 +1,143 @@
+version: '3.8'
+
+services:
+  # Database Layer
+  postgres:
+    image: timescale/timescaledb:latest-pg15
+    container_name: webscraper-postgres
+    environment:
+      POSTGRES_DB: webscraper
+      POSTGRES_USER: webscraper
+      POSTGRES_PASSWORD: webscraper123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - webscraper-network
+
+  # Caching Layer
+  redis:
+    image: redis:7-alpine
+    container_name: webscraper-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - webscraper-network
+
+  # Search & Analytics
+  opensearch:
+    image: opensearchproject/opensearch:latest
+    container_name: webscraper-opensearch
+    environment:
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+      - "DISABLE_SECURITY_PLUGIN=true"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    networks:
+      - webscraper-network
+
+  # Message Queue
+  kafka:
+    image: redpandadata/redpanda:latest
+    container_name: webscraper-kafka
+    ports:
+      - "9092:9092"
+    command:
+      - redpanda start
+      - --smp 1
+      - --overprovisioned
+      - --node-id 0
+      - --kafka-addr PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr localhost:9092
+    volumes:
+      - kafka_data:/var/lib/redpanda/data
+    networks:
+      - webscraper-network
+
+  # Local AI/LLM
+  ollama:
+    image: ollama/ollama:latest
+    container_name: webscraper-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_ORIGINS=*
+    networks:
+      - webscraper-network
+
+  # Metrics Collection
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:latest
+    container_name: webscraper-metrics
+    ports:
+      - "8428:8428"
+    volumes:
+      - victoriametrics_data:/victoria-metrics-data
+    command:
+      - --storageDataPath=/victoria-metrics-data
+      - --httpListenAddr=:8428
+    networks:
+      - webscraper-network
+
+  # Monitoring
+  grafana:
+    image: grafana/grafana-oss:latest
+    container_name: webscraper-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - webscraper-network
+
+  # Real-time Monitoring
+  netdata:
+    image: netdata/netdata:latest
+    container_name: webscraper-netdata
+    ports:
+      - "19999:19999"
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - /:/host:ro
+      - /etc/passwd:/host/etc/passwd:ro
+      - /etc/group:/host/etc/group:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc/os-release:/host/etc/os-release:ro
+    networks:
+      - webscraper-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  opensearch_data:
+  kafka_data:
+  ollama_data:
+  victoriametrics_data:
+  grafana_data:
+
+networks:
+  webscraper-network:
+    driver: bridge
